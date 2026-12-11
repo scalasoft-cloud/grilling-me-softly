@@ -1,0 +1,24 @@
+{
+  "name": "grilling-me-softly",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Share a Claude Code grilling session with colleagues: text-only live view, voting on Claude's questions, presenter-approved suggestions",
+  "engines": {
+    "node": ">=24"
+  },
+  "bin": {
+    "grilling-me-softly": "src/server.ts",
+    "grilling-me-softly-hook": "src/hook.ts",
+    "grilling-me-softly-ask-hook": "src/ask-hook.ts"
+  },
+  "scripts": {
+    "start": "node src/server.ts",
+    "test": "node --test src/*.test.ts"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/scalasoft-cloud/grilling-me-softly.git"
+  }
+}

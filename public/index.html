@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>{{title}}</title>
+    <link rel="stylesheet" href="/app.css" />
+  </head>
+  <body>
+    <header>
+      <h1>{{title}} <span id="role"></span></h1>
+      <label class="name">Your name <input id="name" maxlength="40" autocomplete="nickname" placeholder="so others see who voted" /></label>
+      <span id="status">connecting…</span>
+    </header>
+    <main>
+      <section id="feed" aria-live="polite"></section>
+      <aside>
+        <h2>Comments &amp; suggestions</h2>
+        <p class="hint" id="comment-hint">Ask something, or suggest what the presenter should answer.</p>
+        <form id="comment-form">
+          <textarea id="comment" maxlength="500" rows="3" placeholder="Your comment"></textarea>
+          <button type="submit">Send</button>
+        </form>
+        <ul id="comments"></ul>
+      </aside>
+    </main>
+    <script src="/markdown.js"></script>
+    <script src="/app.js"></script>
+  </body>
+</html>

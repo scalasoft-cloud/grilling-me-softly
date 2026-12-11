@@ -1,0 +1,196 @@
+/* Look and feel after the review-numbering Markdown preview (~/.config/intellij/review-numbering.css):
+   serif reading type, a monospace gutter with running ¶ numbers, § markers in #c60, a 120ex measure.
+   The page is an app rather than a document, so interactive parts (question cards, forms) keep a frame. */
+
+:root {
+  --bg: #fff;
+  --paper: #fff;
+  --ink: #1d1d1b;
+  --muted: #777;
+  --gutter: #999; /* the ¶ numbers */
+  --line: #e4e1dc;
+  --accent: #c60; /* the § markers */
+  --accent-ink: #a34f00; /* #c60 is too light for small text and white-on-orange buttons */
+  --accent-soft: #fbeee0;
+  --quote: #f7f5f1;
+  --serif: "Lora", "PT Serif Caption", "Antic Slab", Georgia, serif;
+  --mono: ui-monospace, "Monoid", "Geist Mono", "JetBrains Mono", monospace;
+  --gutter-width: 7ex;
+  font-size: 14px;
+  font-family: var(--serif);
+  color: var(--ink);
+  background: var(--bg);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1c1b19;
+    --paper: #232220;
+    --ink: #e9e6e0;
+    --muted: #a19c94;
+    --gutter: #7d7973;
+    --line: #3a3834;
+    --accent: #e0883a;
+    --accent-ink: #f0a060;
+    --accent-soft: #3d2c1c;
+    --quote: #262522;
+  }
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; line-height: 1.5; }
+input, textarea, button { font: inherit; color: inherit; }
+code { font-family: var(--mono); font-size: small; }
+
+/* ---------- header ---------- */
+header {
+  position: sticky; top: 0; z-index: 2;
+  display: flex; gap: 1.25rem; align-items: baseline; flex-wrap: wrap;
+  padding: 0.8rem 4ex; background: var(--bg); border-bottom: 1px solid var(--line);
+}
+h1 { font-size: 1.5rem; margin: 0; font-weight: bold; }
+h1 span { color: var(--accent-ink); font-weight: normal; font-size: 1rem; font-family: var(--mono); }
+h2 { font-size: 1.2rem; margin: 0 0 0.25rem; font-weight: bold; }
+.name { font-size: 0.9rem; color: var(--muted); display: flex; gap: 0.5rem; align-items: baseline; }
+#status { margin-left: auto; font-family: var(--mono); font-size: 0.75rem; color: var(--gutter); }
+#status.warn { color: var(--accent-ink); }
+
+/* ---------- controls ---------- */
+input, textarea {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 3px; padding: 0.35rem 0.55rem;
+}
+input:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: transparent; }
+button {
+  cursor: pointer; border: 1px solid var(--line); background: var(--paper); border-radius: 3px; padding: 0.3rem 0.8rem;
+}
+button:hover:not(:disabled) { border-color: var(--accent); }
+button[type="submit"], .decide .actions button:first-child {
+  background: var(--accent-ink); border-color: var(--accent-ink); color: #fff;
+}
+button:disabled { cursor: default; opacity: 0.55; }
+
+/* ---------- layout ---------- */
+main {
+  display: grid; grid-template-columns: minmax(0, 120ex) 22rem; gap: 3ex;
+  max-width: calc(120ex + 22rem + 3ex + 8ex); margin: 0 auto; padding: 2ex 4ex;
+}
+@media (max-width: 60rem) { main { grid-template-columns: 1fr; } }
+aside { position: sticky; top: 5rem; align-self: start; }
+.hint, .muted { color: var(--muted); }
+.hint { font-size: 0.9rem; margin: 0 0 0.5rem; }
+#comment-form { display: grid; gap: 0.4rem; }
+#comment-form button { justify-self: end; }
+
+/* ---------- the feed: a document with a ¶ gutter ---------- */
+#feed { display: grid; gap: 1.2rem; counter-reset: para; padding-left: var(--gutter-width); }
+.msg { position: relative; counter-increment: para; }
+/* The running number lines up with the first line of each message, like the preview's ¶ gutter. */
+.msg::before {
+  content: "¶" counter(para);
+  position: absolute; left: calc(-1 * var(--gutter-width)); top: 0; width: 5.5ex;
+  text-align: right; font-family: var(--mono); font-size: 0.75rem; line-height: 2;
+  font-variant-numeric: tabular-nums; color: var(--gutter);
+}
+.who { font-family: var(--mono); font-size: 0.75rem; color: var(--muted); letter-spacing: 0.02em; line-height: 2; }
+.text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.msg.assistant .text { text-align: justify; }
+.msg.user { padding: 0.4rem 0 0.4rem 1rem; border-left: 3px solid var(--line); background: var(--quote); }
+.msg.user::before { left: calc(-1 * var(--gutter-width) - 3px); }
+
+/* Questions keep a frame: they are the part people act on. */
+.msg.question { padding: 0.6rem 1.1rem 0.9rem; border: 1px solid var(--accent); border-radius: 4px; background: var(--paper); }
+.msg.question::before { left: calc(-1 * var(--gutter-width) - 1px); top: 0.6rem; }
+.msg.question .who { color: var(--accent-ink); }
+.msg.question.closed { border-color: var(--line); }
+.msg.question.closed .who { color: var(--muted); }
+.msg.question.deciding { box-shadow: 0 0 0 3px var(--accent-soft); }
+
+.q { position: relative; }
+.q + .q { margin-top: 1.1rem; padding-top: 1.1rem; border-top: 1px solid var(--line); }
+.q > .text { font-size: 1.15rem; font-weight: bold; }
+.q > .body { white-space: pre-wrap; text-align: justify; margin-top: 0.3rem; }
+.q > .rec { margin-top: 0.5rem; padding: 0.35rem 0.7rem; border-left: 3px solid var(--accent); background: var(--quote); }
+.chip { display: inline-block; font-family: var(--mono); font-size: 0.75rem; color: var(--accent-ink); }
+/* Session-wide question numbers sit in the gutter, like § on headings. */
+.chip.num {
+  position: absolute; left: calc(-1 * var(--gutter-width) - 1.1rem - 1px); top: 0; width: 5.5ex;
+  text-align: right; line-height: 2.2; font-variant-numeric: tabular-nums; color: var(--accent);
+}
+.q + .q > .chip.num { top: 1.1rem; }
+
+/* ---------- options and votes ---------- */
+.options { display: grid; gap: 0.35rem; margin: 0.7rem 0; }
+.option {
+  position: relative; overflow: hidden; text-align: left; display: grid;
+  grid-template-columns: 1fr auto; gap: 0 0.6rem; padding: 0.45rem 0.75rem; background: var(--paper);
+}
+.option > * { position: relative; }
+.option .bar { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--accent-soft); transition: width 0.3s; }
+.option .label { font-weight: bold; }
+.option .count { font-family: var(--mono); font-variant-numeric: tabular-nums; color: var(--accent-ink); }
+.option .desc, .option .voters { grid-column: 1 / -1; font-size: 0.9rem; color: var(--muted); }
+.option .voters { font-family: var(--mono); font-size: 0.75rem; }
+.option.picked { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.option.chosen { border-color: var(--accent-ink); box-shadow: inset 0 0 0 2px var(--accent-ink); }
+.option.chosen .label::before { content: "✓ "; color: var(--accent-ink); }
+.other { display: flex; gap: 0.4rem; }
+.other input { flex: 1; }
+.final { margin-top: 0.6rem; font-weight: bold; color: var(--accent-ink); }
+.final:empty { display: none; }
+
+/* ---------- submissions and comments ---------- */
+ul { list-style: none; padding: 0; margin: 0.75rem 0 0; display: grid; gap: 0.35rem; }
+li { border-left: 2px solid var(--line); padding: 0.2rem 0 0.2rem 0.7rem; font-size: 0.95rem; }
+li.taken { border-left-color: var(--accent); background: var(--accent-soft); }
+.tag { margin-left: 0.4rem; font-family: var(--mono); font-size: 0.7rem; color: var(--accent-ink); }
+.take { margin-left: 0.5rem; padding: 0 0.5rem; font-family: var(--mono); font-size: 0.72rem; }
+
+/* ---------- the presenter's answer bar ---------- */
+.decide { margin-top: 1rem; padding: 0.7rem 0.9rem; border-left: 3px solid var(--accent); background: var(--accent-soft); }
+.decide-title { font-weight: bold; color: var(--accent-ink); margin-bottom: 0.4rem; }
+.decide .preview { margin: 0 0 0.6rem; }
+.decide .preview li { border-left-color: var(--accent); background: var(--paper); }
+.decide .actions { display: flex; gap: 0.5rem; }
+.decide .hint { margin: 0.6rem 0 0; }
+
+/* Narrow screens: no room for a gutter, so the numbers go inline. */
+@media (max-width: 40rem) {
+  header, main { padding-left: 2ex; padding-right: 2ex; }
+  #feed { padding-left: 0; }
+  .msg::before, .chip.num { position: static; display: block; width: auto; text-align: left; }
+}
+
+/* ---------- Markdown in Claude's text ---------- */
+.md { overflow-wrap: anywhere; }
+.md > :first-child { margin-top: 0; }
+.md > :last-child { margin-bottom: 0; }
+.md p { margin: 0.5em 0; text-align: justify; }
+.md h3, .md h4, .md h5, .md h6 { margin: 1em 0 0.35em; line-height: 1.3; }
+.md h3 { font-size: 1.3rem; }
+.md h4 { font-size: 1.15rem; }
+.md h5, .md h6 { font-size: 1rem; }
+.md ul, .md ol { display: block; margin: 0.5em 0; padding-left: 1.6em; }
+.md ul { list-style: disc; }
+.md ol { list-style: decimal; }
+.md ul ul { list-style: circle; }
+.md li { border: 0; padding: 0; margin-top: 0.25em; font-size: inherit; background: none; text-align: justify; }
+.md li::marker { color: var(--gutter); font-family: var(--mono); font-size: 0.85em; }
+.md code { background: var(--quote); padding: 0.05em 0.3em; border-radius: 2px; }
+.md pre { margin: 0.6em 0; padding: 0.6em 0.8em; background: var(--quote); border-left: 3px solid var(--line); overflow-x: auto; }
+.md pre code { background: none; padding: 0; font-size: 0.85rem; line-height: 1.45; }
+.md blockquote { margin: 0.6em 0; padding: 0.1em 0 0.1em 0.9em; border-left: 3px solid var(--line); color: var(--muted); }
+.md hr { border: 0; border-top: 1px solid var(--line); margin: 1em 0; }
+.md a { color: var(--accent-ink); text-underline-offset: 2px; }
+.md del { color: var(--muted); }
+.md .table-wrap { overflow-x: auto; margin: 0.6em 0; }
+.md table { border-collapse: collapse; font-size: 0.95rem; }
+.md th, .md td { padding: 0.35em 0.8em; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.md th { font-weight: bold; border-bottom-color: var(--ink); }
+.q > .md.body { margin-top: 0.3rem; white-space: normal; }
+.q > .rec .md p { margin: 0.2em 0; }
+
+/* Option letters as Claude uses them, and its pick. */
+.option .letter { font-family: var(--mono); font-weight: normal; font-size: 0.85rem; color: var(--gutter); }
+.option .pick { font-family: var(--mono); font-weight: normal; font-size: 0.7rem; color: var(--accent-ink); border: 1px solid var(--accent); border-radius: 2px; padding: 0 0.35em; vertical-align: 1px; }
+.option.recommended { border-style: dashed; border-color: var(--accent); }
+.option.recommended.chosen { border-style: solid; }
