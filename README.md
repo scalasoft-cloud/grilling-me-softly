@@ -7,6 +7,9 @@ back into the session.
 - **Markdown.** Claude's replies, question explanations and recommendations are rendered as
   Markdown (headings, lists, tables, code, quotes, links) by `public/markdown.js`, which builds
   page elements and never treats text as HTML. Only `http(s)` links become links.
+- **One question at a time.** A round shows one question, with a slider to move through
+  it. **Show all questions** in the header lists them one below the other instead; each browser
+  remembers its own choice.
 - **Text only.** Colleagues see your prompts, Claude's text replies, and Claude's
   questions with their answers: both `AskUserQuestion` dialogs and rounds asked as text in
   the grilling skill's format (`❓ **Q1** - **Title**: …`, options `- (a) …`, `➡️` recommendation).

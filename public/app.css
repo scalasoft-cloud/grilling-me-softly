@@ -118,6 +118,20 @@ aside { position: sticky; top: 5rem; align-self: start; }
 }
 .q + .q > .chip.num { top: 1.1rem; }
 
+/* One question at a time: a slider moves through the round. */
+.qnav { display: flex; gap: 0.5rem; align-items: center; margin: 0.2rem 0 0.8rem; }
+.qnav input[type="range"] { flex: 1; padding: 0; border: 0; background: none; accent-color: var(--accent-ink); }
+.qnav input[type="range"]:focus { outline-offset: 2px; }
+.qnav button { padding: 0 0.6rem; font-family: var(--mono); }
+.qnav .where { min-width: 12ex; text-align: right; font-family: var(--mono); font-size: 0.75rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+body:not(.one-question) .qnav { display: none; }
+body.one-question .q:not(.current) { display: none; }
+body.one-question .q + .q { margin-top: 0; padding-top: 0; border-top: 0; }
+body.one-question .q + .q > .chip.num { top: 0; }
+#layout { padding: 0.1rem 0.6rem; font-family: var(--mono); font-size: 0.75rem; color: var(--muted); }
+.decide .preview li.jump { cursor: pointer; }
+.decide .preview li.jump:hover { background: var(--accent-soft); }
+
 /* ---------- options and votes ---------- */
 .options { display: grid; gap: 0.35rem; margin: 0.7rem 0; }
 .option {

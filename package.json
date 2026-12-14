@@ -1,6 +1,6 @@
 {
   "name": "grilling-me-softly",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "Share a Claude Code grilling session with colleagues: text-only live view, voting on Claude's questions, presenter-approved suggestions",

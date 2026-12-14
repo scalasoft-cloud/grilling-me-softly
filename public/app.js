@@ -60,6 +60,22 @@ function sendSubmission(body) {
   return post("/submit", { voterId, name, ...body });
 }
 
+// ---------- question layout ----------
+// A round shows one question at a time, with a slider to move between them (the default), or all
+// its questions one below the other. The choice stays in the browser.
+let oneAtATime = localStorage.getItem("grilling-me-softly-layout") !== "all";
+function paintLayout() {
+  document.body.classList.toggle("one-question", oneAtATime);
+  $("layout").textContent = oneAtATime ? "Show all questions" : "One question at a time";
+  $("layout").title = oneAtATime ? "Show every question of a round one below the other" : "Show one question of a round at a time, with a slider";
+}
+paintLayout();
+$("layout").addEventListener("click", () => {
+  oneAtATime = !oneAtATime;
+  localStorage.setItem("grilling-me-softly-layout", oneAtATime ? "one" : "all");
+  paintLayout();
+});
+
 // ---------- feed ----------
 
 // What the page saved just before it reloaded itself (see auto-reload at the end).
@@ -89,11 +105,14 @@ function renderEvent(e) {
   }
   const card = el("article", "msg question");
   const who = el("div", "who", "Claude asks — vote!");
-  card.append(who);
+  const navSlot = el("div");
+  card.append(who, navSlot);
   const parts = e.questions.map((q, qi) => renderQuestion(card, e.id, q, qi, e.source ?? "tool"));
+  const nav = renderQuestionNav(e.id, parts);
+  navSlot.replaceWith(nav.el);
   const decideBar = renderDecideBar(e.id, parts, e.source ?? "tool");
   card.append(decideBar.el);
-  cards.set(e.id, { el: card, who, parts, decideBar, event: e });
+  cards.set(e.id, { el: card, who, parts, nav, decideBar, event: e });
   return card;
 }
 
@@ -204,7 +223,7 @@ function renderQuestion(card, qid, q, qi, source) {
   wrap.append(answers, final);
   card.append(wrap);
 
-  const part = { q, qi, qid, pick, optionEls, form, go, other, answers, final };
+  const part = { q, qi, qid, wrap, pick, optionEls, form, go, other, answers, final };
   function paintPick() {
     for (const x of optionEls) x.b.classList.toggle("chosen", pick.choices.has(x.o.label));
     if (document.activeElement !== other) other.value = pick.text;
@@ -212,6 +231,42 @@ function renderQuestion(card, qid, q, qi, source) {
   }
   part.paintPick = paintPick;
   return part;
+}
+
+// The slider over a round's questions. Only one question shows when the page is in the
+// one-at-a-time layout; with all questions shown the slider is hidden.
+function renderQuestionNav(qid, parts) {
+  const nav = el("div", "qnav");
+  const prev = el("button", "", "‹");
+  prev.type = "button";
+  prev.setAttribute("aria-label", "Previous question");
+  const next = el("button", "", "›");
+  next.type = "button";
+  next.setAttribute("aria-label", "Next question");
+  const slider = el("input");
+  slider.type = "range";
+  slider.min = "0";
+  slider.max = String(parts.length - 1);
+  slider.step = "1";
+  slider.setAttribute("aria-label", "Question");
+  const where = el("span", "where");
+  nav.append(prev, slider, next, where);
+  nav.hidden = parts.length < 2;
+  let index = 0;
+  const show = (i) => {
+    index = Math.max(0, Math.min(parts.length - 1, i));
+    slider.value = String(index);
+    parts.forEach((p, j) => p.wrap.classList.toggle("current", j === index));
+    prev.disabled = index === 0;
+    next.disabled = index === parts.length - 1;
+    const header = parts[index].q.header;
+    where.textContent = `${header ? `${header} · ` : ""}${index + 1} of ${parts.length}`;
+  };
+  slider.addEventListener("input", () => show(Number(slider.value)));
+  prev.addEventListener("click", () => show(index - 1));
+  next.addEventListener("click", () => show(index + 1));
+  show(restore?.slides?.[qid] ?? 0);
+  return { el: nav, show, index: () => index };
 }
 
 // Same wording the server sends to Claude.
@@ -271,7 +326,12 @@ function renderDecideBar(qid, parts, source) {
   const update = () => {
     preview.replaceChildren(
       ...parts.map((p) => {
-        const li = el("li");
+        const li = el("li", "jump");
+        // Click a line to go to that question.
+        li.addEventListener("click", () => {
+          cards.get(qid)?.nav.show(p.qi);
+          p.wrap.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        });
         const open = isRound ? "— open" : "pick an option or use a suggestion";
         li.append(el("span", "muted", `${p.q.header || p.q.question}: `), el("strong", answerText(p.pick) ? "" : "muted", answerText(p.pick) || open));
         return li;
@@ -416,6 +476,7 @@ function saveForReload() {
       bottom: nearBottom(),
       drafts: Object.fromEntries([...drafts].filter(([, input]) => input.value).map(([key, input]) => [key, input.value])),
       comment: $("comment").value,
+      slides: Object.fromEntries([...cards].map(([qid, card]) => [qid, card.nav.index()])),
       focus: focused === $("comment") ? "comment" : draftKey,
       caret: focused?.selectionStart,
     }),
